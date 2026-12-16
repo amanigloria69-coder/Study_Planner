@@ -1,0 +1,26 @@
+{
+  "dart.analysisExcludedFolders": [
+    "build",
+    ".dart_tool",
+    ".idea",
+    ".git",
+    "ios/Pods",
+    "android/.gradle"
+  ],
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/build/**": true,
+    "**/.dart_tool/**": true,
+    "**/ios/Pods/**": true,
+    "**/android/.gradle/**": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "**/.dart_tool": true,
+    "**/ios/Pods": true
+  },
+  "files.exclude": {
+    "**/.dart_tool": true
+  }
+}
