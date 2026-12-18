@@ -34,6 +34,12 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
       {'subject': 'Database Systems', 'hours': 2,'done':false},
       {'subject': 'Operating Systems', 'hours': 3,'done':false},
     ];
+ //LOGIC:calcutate summary values from the goals list
+ int get totalHours =>
+  goals.fold<int>(0,(sum,goal) => sum +(goal['hours'] as int));
+ int get completedGoals =>
+ goals.where((goal)=>goal['done']as bool).length;
+ int get remainingGoals => goals.length - completedGoals;
 
   // LOGIC: Add a sample goal
   void addGoal() {
@@ -70,12 +76,23 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
      child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // CONNECTION: Display summary cards with calculated values
+        Row(
+          children: [
+            Expanded(child: SummaryCard(title: 'Total Hours', value: totalHours.toString())),
+            Expanded(child: SummaryCard(title: 'Completed Goals', value: completedGoals.toString())),
+            Expanded(child: SummaryCard(title: 'Remaining Goals', value: remainingGoals.toString())),
+          ],
+        ),  
+        const SizedBox(height: 16),
         const Text('My Study Goals',
         style: TextStyle( fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
         
         // CONNECTION: Display each goal from the state list and connect its actions
-        Expanded(child: ListView.builder(
+        Expanded(child: goals.isEmpty
+          ? const Center(child: Text('No study goals added yet. Add one using the + button below.'))
+          : ListView.builder(
           itemCount: goals.length,
           itemBuilder: (context, index){
             final goal = goals[index];
@@ -105,7 +122,6 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
 
           },
         ))
-
       ],
      ),),
      // CONNECTION: Connect the floating action button to the add function
@@ -115,5 +131,29 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
       ),
     );
 
+  }
+}
+
+//STATIC:reausable card for displaying summary information
+class SummaryCard extends StatelessWidget {
+  const SummaryCard({super.key, required this.title, required this.value});
+
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title,textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          ],
+        )
+      ),
+    );
   }
 }
