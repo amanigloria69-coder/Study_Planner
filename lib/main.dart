@@ -42,14 +42,17 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
  int get remainingGoals => goals.length - completedGoals;
 
   // LOGIC: Add a sample goal
-  void addGoal() {
-    setState(() {
-      goals.add({
-        'subject': 'New Study Goal',
-        'hours': 1,
-        'done': false,
+  Future<void>openAddGoalScreen() async {
+    final newGoal = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const AddGoalScreen()),
+    );
+
+    if (newGoal != null && newGoal is Map<String, dynamic>) {
+      setState(() {
+        goals.add(newGoal);
       });
-    });
+    }
   }
 
   // LOGIC: Toggle whether a goal is done
@@ -126,7 +129,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
      ),),
      // CONNECTION: Connect the floating action button to the add function
       floatingActionButton: FloatingActionButton(
-        onPressed: addGoal,
+        onPressed: openAddGoalScreen,
         child: const Icon(Icons.add),
       ),
     );
@@ -153,6 +156,79 @@ class SummaryCard extends StatelessWidget {
             Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           ],
         )
+      ),
+    );
+  }
+}
+//STATIC:Screen for adding a new study goal
+class AddGoalScreen extends StatefulWidget {
+  const AddGoalScreen({super.key});
+
+  @override
+  State<AddGoalScreen> createState() => _AddGoalScreenState();
+}
+class _AddGoalScreenState extends State<AddGoalScreen> {
+  //LOGIC: Controllers holld the input values for the subject and hours fields
+  final TextEditingController _subjectController = TextEditingController();
+  final TextEditingController _hoursController = TextEditingController();
+
+  String? _errorMessage;
+
+
+  void _saveGoal() {
+    final subject = _subjectController.text.trim();
+    final hoursText = _hoursController.text.trim();
+    final hours = int.tryParse(hoursText);
+
+    if (subject.isEmpty){
+      setState((){
+        _errorMessage ='Please enter a Subject.';
+      });
+      return;
+    }
+    if (hours ==null || hours <=0){
+      setState((){
+        _errorMessage ='Please enter a number of hours greater than 0.';
+      });
+      return;
+    }
+
+    Navigator.pop(context,{'subject':subject, 'hours':hours,'done':false,
+    });
+  }
+  @override
+  void dispose() {
+    _subjectController.dispose();
+    _hoursController.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add Study Goal')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _subjectController,
+              decoration: const InputDecoration(labelText: 'Subject',
+              border: OutlineInputBorder(),),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _hoursController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Hours',
+              border: OutlineInputBorder(),),
+            
+            ),
+            if (_errorMessage !=null)
+            Text(_errorMessage!,
+            style: const TextStyle(color: Colors.red),),
+            ElevatedButton(onPressed: _saveGoal, child: const Text('Save')),
+          ],
+        ),
       ),
     );
   }
